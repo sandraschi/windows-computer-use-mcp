@@ -17,15 +17,38 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 from windows_computer_use_mcp.api import api_router
 from windows_computer_use_mcp.app import app as mcp_app
 from windows_computer_use_mcp.app import package_version
 
-# FastMCP HTTP app serves the MCP protocol. path="/" so the parent mount
-# point (/mcp) is the only prefix — never path="/mcp" + mount("/mcp")
+# FastMCP HTTP app serves the MCP protocol. path="/" so the parent endpoint
+# prefix (/mcp) is the only prefix — never path="/mcp" + a /mcp prefix
 # (double-prefix 404 class, BUG-008).
 _mcp_http = mcp_app.http_app(path="/")
+
+
+class _MCPPathAlias:
+    """Accept ``/mcp`` as well as ``/mcp/`` (BUG-083 trailing-slash class).
+
+    Starlette's ``Mount("/mcp")`` only matches paths with the trailing slash, so
+    a POST to ``/mcp`` - what every client config, installer and the Tauri
+    webapp ship - answers ``307 Temporary Redirect``. Clients that do not replay
+    the body across the redirect close the connection while the server is still
+    reading it, which surfaces as ``ClientDisconnect`` in ``_handle_post_request``
+    plus a dead session. Rewriting the bare path keeps one handler for both.
+    """
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http" and scope.get("path") == "/mcp":
+            scope = dict(scope)
+            scope["path"] = "/mcp/"
+            scope["raw_path"] = b"/mcp/"
+        await self.app(scope, receive, send)
 
 
 @asynccontextmanager
@@ -69,9 +92,11 @@ app.add_middleware(
 # REST API router - serves /api/v1/health, /api/v1/diagnostics, etc.
 app.include_router(api_router)
 
-# FastMCP streamable HTTP endpoint - serves MCP protocol on /mcp.
-# Single mount only; verified live with POST /mcp (initialize) + bare GET.
+# FastMCP streamable HTTP endpoint - serves MCP protocol on /mcp and /mcp/.
+# The mount provides the prefix; _MCPPathAlias makes the bare "/mcp" spelling
+# (all shipped client configs) route without a 307 that breaks POST bodies.
 app.mount("/mcp", _mcp_http)
+app.add_middleware(_MCPPathAlias)
 
 
 def main() -> None:
