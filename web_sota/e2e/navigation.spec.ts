@@ -8,9 +8,9 @@ const PAGES = [
 	{ route: "/elements", heading: "Element Inspector" },
 	{ route: "/windows", heading: "Window Manager" },
 	{ route: "/crawler", heading: "App Crawler" },
-	{ route: "/chat", heading: "Chat" },
+	{ route: "/chat", heading: "Local LLM chat" },
 	{ route: "/logs", heading: "Logs" },
-	{ route: "/settings", heading: "Settings" },
+	{ route: "/settings", heading: "Project Settings" },
 	{ route: "/help", heading: "Help" },
 ];
 
