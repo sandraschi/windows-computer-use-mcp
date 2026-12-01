@@ -5,6 +5,7 @@ This module provides face recognition capabilities for user verification.
 
 import base64
 import logging
+import os
 import pickle
 import time
 from dataclasses import asdict, dataclass
@@ -228,7 +229,13 @@ class FaceRecognition:
             Tuple of (success, name, confidence)
 
         """
-        video_capture = cv2.VideoCapture(0)
+        # DirectShow first on Windows: the default MSMF backend underexposes some
+        # USB cameras so badly that no face is found (issue #3). Fall back to the
+        # default backend if DirectShow cannot open the device.
+        video_capture = cv2.VideoCapture(0, cv2.CAP_DSHOW) if os.name == "nt" else cv2.VideoCapture(0)
+        if os.name == "nt" and not video_capture.isOpened():
+            video_capture.release()
+            video_capture = cv2.VideoCapture(0)
         if not video_capture.isOpened():
             logger.warning("Could not open video device (no camera)")
             return False, None, 0.0

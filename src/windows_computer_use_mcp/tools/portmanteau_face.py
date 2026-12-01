@@ -212,7 +212,13 @@ def _capture_frame(camera_index: int, save_capture_path: str | None) -> tuple[bo
 
     Temp files are the CALLER's responsibility (delete when not saved).
     """
-    cap = cv2.VideoCapture(camera_index)
+    # DirectShow first on Windows: the default MSMF backend underexposes some
+    # USB cameras so badly that no face is found (issue #3). Fall back to the
+    # default backend if DirectShow cannot open the device.
+    cap = cv2.VideoCapture(camera_index, cv2.CAP_DSHOW) if os.name == "nt" else cv2.VideoCapture(camera_index)
+    if os.name == "nt" and not cap.isOpened():
+        cap.release()
+        cap = cv2.VideoCapture(camera_index)
     if not cap.isOpened():
         return False, f"Could not open camera at index {camera_index}.", None, False
     ret, frame = cap.read()
