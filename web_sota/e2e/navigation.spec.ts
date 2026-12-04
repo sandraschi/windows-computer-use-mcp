@@ -3,14 +3,14 @@ import { expect, test } from "@playwright/test";
 const PAGES = [
 	{ route: "/", heading: "Automation Dashboard" },
 	{ route: "/targets", heading: "Automation Targets" },
-	{ route: "/tools", heading: "Tools" },
+	{ route: "/tools", heading: "MCP Tools Hub" },
 	{ route: "/missions", heading: "Missions" },
 	{ route: "/elements", heading: "Element Inspector" },
 	{ route: "/windows", heading: "Window Manager" },
 	{ route: "/crawler", heading: "App Crawler" },
-	{ route: "/chat", heading: "Chat" },
-	{ route: "/logging", heading: "Logs" },
-	{ route: "/settings", heading: "Settings" },
+	{ route: "/chat", heading: "Local LLM chat" },
+	{ route: "/logs", heading: "Logs" },
+	{ route: "/settings", heading: "Project Settings" },
 	{ route: "/help", heading: "Help" },
 ];
 
@@ -18,7 +18,9 @@ test.describe("Navigation", () => {
 	for (const { route, heading } of PAGES) {
 		test(`${route} loads with heading`, async ({ page }) => {
 			await page.goto(route);
-			await expect(page.getByRole("heading", { name: heading })).toBeVisible({
+			await expect(
+				page.getByRole("heading", { name: heading, exact: true }),
+			).toBeVisible({
 				timeout: 10000,
 			});
 		});

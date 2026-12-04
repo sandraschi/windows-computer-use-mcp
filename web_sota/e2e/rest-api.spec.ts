@@ -14,15 +14,16 @@ test.describe("REST API", () => {
 		const res = await request.get(`${BE}/api/v1/diagnostics`);
 		expect(res.status()).toBe(200);
 		const body = await res.json();
-		expect(body).toHaveProperty("backend");
-		expect(body).toHaveProperty("system");
+		expect(body).toHaveProperty("success", true);
+		expect(body).toHaveProperty("data.backend");
+		expect(body).toHaveProperty("data.system");
 	});
 
 	test("GET /api/v1/system/info returns metrics", async ({ request }) => {
 		const res = await request.get(`${BE}/api/v1/system/info`);
 		expect(res.status()).toBe(200);
 		const body = await res.json();
-		expect(body).toHaveProperty("cpu_percent");
+		expect(body).toHaveProperty("info.cpu_percent");
 	});
 
 	test("POST to nonexistent endpoint returns 404", async ({ request }) => {
