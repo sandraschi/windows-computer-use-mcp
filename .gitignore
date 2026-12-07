@@ -193,3 +193,6 @@ _dashboard/
 
 # OCR test output
 ocr_scans/
+
+# editor and agent backup files
+*.bak_*
