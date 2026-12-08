@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "windows-computer-use-mcp"
 version = "0.8.0"
-description = "Windows Computer Use for AI Agents â€” click, screenshot, type, drag, OCR, and verify native Windows UI via MCP. FastMCP 3.2.0 agentic sampling."
+description = "Windows Computer Use for AI Agents - click, screenshot, type, drag, OCR, and verify native Windows UI via MCP. FastMCP 3.2.0 agentic sampling."
 readme = "README.md"
 authors = [
     {name = "Sandra Schilling", email = "sandraschipal@gmail.com"},
@@ -116,11 +116,11 @@ testpaths = ["tests"]
 python_files = ["test_*.py"]
 asyncio_mode = "auto"
 markers = [
-    "requires_hardware: needs local Windows host (OpenCV/camera/desktop) â€” skipped in CI",
-    "requires_network: needs LAN â€” skipped in CI",
-    "ci_only: contract tests meant for CI â€” skipped on local unless CI=true",
+    "requires_hardware: needs local Windows host (OpenCV/camera/desktop) - skipped in CI",
+    "requires_network: needs LAN - skipped in CI",
+    "ci_only: contract tests meant for CI - skipped on local unless CI=true",
     "slow: opt-in slow tests",
-    "destructive: real UI/input â€” skipped in CI",
+    "destructive: real UI/input - skipped in CI",
 ]
 
 [tool.mypy]
