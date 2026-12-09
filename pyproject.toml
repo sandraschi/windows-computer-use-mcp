@@ -182,6 +182,12 @@ ignore = [
 "src/windows_computer_use_mcp/tools/portmanteau_mission.py" = ["E402"]
 "scripts/*" = ["S310", "S603", "S604"]
 "scratch/**" = ["B023"]
+# Session banner reports the detected test environment to the console by design
+"tests/conftest_env.py" = ["T20"]
+# Opt-in real-window tests narrate setup/teardown diagnostics (never run in CI)
+"tests/test_portmanteau_windows_real.py" = ["T20"]
+# E2E GUI fixtures: window polling and best-effort process cleanup swallow errors by design
+"tests/e2e/conftest.py" = ["S110"]
 
 [tool.ruff.format]
 quote-style = "double"

@@ -50,15 +50,19 @@ export default function Logging() {
 			if (opts.after_id) params.set("after_id", opts.after_id);
 			try {
 				const r = await fetch(apiPath(`/api/logs?${params}`));
+				if (!r.ok) throw new Error(`HTTP ${r.status}`);
 				const d = await r.json();
+				// Guard against a missing or malformed payload: setting entries to
+				// undefined crashed the whole page on render.
+				const items = Array.isArray(d.entries) ? d.entries : [];
 				if (opts.tail && opts.after_id) {
-					setEntries((prev) => [...prev, ...d.entries].slice(-200));
+					setEntries((prev) => [...prev, ...items].slice(-200));
 				} else {
-					setEntries(d.entries);
+					setEntries(items);
 				}
-				setTotal(d.total);
-				if (d.entries.length > 0) {
-					afterIdRef.current = d.entries[d.entries.length - 1].id;
+				setTotal(typeof d.total === "number" ? d.total : items.length);
+				if (items.length > 0) {
+					afterIdRef.current = items[items.length - 1].id;
 				}
 			} catch (e) {
 				console.error("Log fetch failed", e);
