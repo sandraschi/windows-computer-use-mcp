@@ -186,8 +186,15 @@ A ToolResult object containing standardized outcome, message, and movement data.
                 return ToolResult(status="success", message=f"Nudged to ({nx}, {ny})", data={"x": nx, "y": ny})
 
             elif operation in ["click", "double_click", "right_click"]:
+                from windows_computer_use_mcp.feedback import FeedbackProbe, click_region_around, feedback_suffix
+
+                probe = None
                 if x is not None and y is not None:
+                    probe = FeedbackProbe.start(region=click_region_around(int(x), int(y)))
                     move_to(int(x), int(y), duration=request.duration)
+                else:
+                    px, py = get_cursor_pos()
+                    probe = FeedbackProbe.start(region=click_region_around(px, py))
 
                 if operation == "click":
                     click(
@@ -203,7 +210,15 @@ A ToolResult object containing standardized outcome, message, and movement data.
                     right_click()
 
                 nx, ny = get_cursor_pos()
-                return ToolResult(status="success", message=f"Executed {operation} at ({nx}, {ny})")
+                data: dict = {}
+                fb = probe.result() if probe is not None else None
+                if fb is not None:
+                    data["feedback"] = fb
+                return ToolResult(
+                    status="success",
+                    message=f"Executed {operation} at ({nx}, {ny}){feedback_suffix(fb)}",
+                    data=data or None,
+                )
 
             elif operation == "scroll":
                 if x is not None and y is not None:

@@ -126,20 +126,30 @@ A ToolResult object containing standardized outcome, message, and focus metadata
                     return ToolResult(status="error", message="Parameter 'text' is required for typing.")
                 import pyautogui
 
+                from windows_computer_use_mcp.feedback import FeedbackProbe, feedback_suffix
+
+                probe = FeedbackProbe.start()
                 with_retry(
                     lambda: pyautogui.write(request.text, interval=request.interval),
                     label="keyboard:type",
                 )
+                fb = probe.result() if probe is not None else None
+                data: dict = {"text_length": len(request.text), "focus_metadata": focus_metadata}
+                if fb is not None:
+                    data["feedback"] = fb
                 return ToolResult(
                     status="success",
-                    message=f"Typed {len(request.text)} characters.",
-                    data={"text_length": len(request.text), "focus_metadata": focus_metadata},
+                    message=f"Typed {len(request.text)} characters.{feedback_suffix(fb)}",
+                    data=data,
                 )
 
             # === PRESS OPERATION ===
             elif operation == "press":
                 if request.key is None:
                     return ToolResult(status="error", message="Parameter 'key' is required for press.")
+                from windows_computer_use_mcp.feedback import FeedbackProbe, feedback_suffix
+
+                probe = FeedbackProbe.start()
                 with_retry(
                     lambda: send_press(
                         request.key,
@@ -149,17 +159,30 @@ A ToolResult object containing standardized outcome, message, and focus metadata
                     ),
                     label="keyboard:press",
                 )
-                return ToolResult(status="success", message=f"Pressed '{request.key}' {request.presses} times.")
+                fb = probe.result() if probe is not None else None
+                return ToolResult(
+                    status="success",
+                    message=f"Pressed '{request.key}' {request.presses} times.{feedback_suffix(fb)}",
+                    data={"feedback": fb} if fb is not None else None,
+                )
 
             # === HOTKEY OPERATION ===
             elif operation == "hotkey":
                 if not request.keys:
                     return ToolResult(status="error", message="Parameter 'keys' (list) is required for hotkey.")
+                from windows_computer_use_mcp.feedback import FeedbackProbe, feedback_suffix
+
+                probe = FeedbackProbe.start()
                 with_retry(
                     lambda: send_hotkey(request.keys, hwnd=request.window_handle, pause=request.pause),
                     label="keyboard:hotkey",
                 )
-                return ToolResult(status="success", message=f"Triggered hotkey: {'+'.join(request.keys)}")
+                fb = probe.result() if probe is not None else None
+                return ToolResult(
+                    status="success",
+                    message=f"Triggered hotkey: {'+'.join(request.keys)}{feedback_suffix(fb)}",
+                    data={"feedback": fb} if fb is not None else None,
+                )
 
             # === HOLD OPERATION ===
             elif operation == "hold":
@@ -169,11 +192,19 @@ A ToolResult object containing standardized outcome, message, and focus metadata
                 target = request.keys[-1]
                 import pyautogui
 
+                from windows_computer_use_mcp.feedback import FeedbackProbe, feedback_suffix
+
+                probe = FeedbackProbe.start()
                 with_retry(
                     lambda: _hold_keys(modifier, target),
                     label="keyboard:hold",
                 )
-                return ToolResult(status="success", message=f"Executed held operation: {modifier} + {target}")
+                fb = probe.result() if probe is not None else None
+                return ToolResult(
+                    status="success",
+                    message=f"Executed held operation: {modifier} + {target}{feedback_suffix(fb)}",
+                    data={"feedback": fb} if fb is not None else None,
+                )
 
             # === BACKGROUND TYPE OPERATION (PostMessage WM_CHAR, no focus change) ===
             elif operation == "background_type":

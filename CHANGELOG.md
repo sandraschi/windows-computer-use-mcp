@@ -6,6 +6,24 @@ All notable changes to Windows Computer Use will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-12-16 post-action feedback check
+
+### Added
+
+- **Post-action feedback check** (`windows_computer_use_mcp/feedback.py`): a
+  `FeedbackProbe` captures a frame before a mutating action and compares it after
+  (one retry after 150 ms for late paints). `changed: false` means no pixel moved:
+  the result carries `data.feedback` (`checked`, `changed`, `changed_pct`,
+  `pixels_changed`, `samples`, `hint`) and the message says "no visible change
+  (unverified)". Callers should inspect the screen, not retry blindly. Disable with
+  `WINDOWS_COMPUTER_USE_MCP_FEEDBACK=0`.
+- Wired into `automation_mouse` click/double_click/right_click (region around the
+  click, clamped to the virtual screen), `automation_keyboard`
+  type/press/hotkey/hold (full screen) and snapshot `automation_elements`
+  click/double_click/right_click (window frame).
+- `tests/test_feedback.py` (11 tests: enabled/disabled, unchanged + retry, changed,
+  late paint, capture failures, attach helper, click-region clamping).
+
 ## [Unreleased] - pass-2 score-lift 2026-10-10
 
 ### Fixed

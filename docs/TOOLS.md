@@ -26,6 +26,13 @@ composes them. 22 portmanteau tools. All use `operation` enum. Responses are `To
 | `get_window_state` | per-window UIA snapshot (ax/som/vision), snapshot_id + element_index | — |
 | `get_desktop_state` | full desktop UI tree with optional OCR enrichment | — |
 
+**Post-action feedback check (2026-12-16):** `automation_mouse` click/double_click/right_click,
+`automation_keyboard` type/press/hotkey/hold and snapshot `automation_elements` clicks return
+`data.feedback = {checked, changed, changed_pct, pixels_changed, samples, hint?}` - a frame captured
+before the action is compared after it (one retry at +150 ms). `changed: false` adds
+"no visible change (unverified)" to the message: inspect the screen, do not retry blindly.
+Disable with `WINDOWS_COMPUTER_USE_MCP_FEEDBACK=0`.
+
 ## Autonomous & agentic
 
 | Tool | Key operations | Added |

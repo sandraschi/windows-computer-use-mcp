@@ -257,6 +257,9 @@ def _operate_snapshot_element(request: ElementOperationRequest, snap_elem: dict,
                 element = None
 
             if operation in ("click", "double_click", "right_click") and element is not None:
+                from windows_computer_use_mcp.feedback import FeedbackProbe, attach_feedback
+
+                probe = FeedbackProbe.start(window_handle=window_handle)
                 meta = click_element(
                     element,
                     dispatch=dispatch,
@@ -264,6 +267,7 @@ def _operate_snapshot_element(request: ElementOperationRequest, snap_elem: dict,
                     double=(operation == "double_click"),
                     window_handle=window_handle,
                 )
+                attach_feedback(meta, probe)
                 if request.verify:
                     verify_info = _verify_action_result(operation, request, window_handle, desktop)
                     if verify_info:
