@@ -199,3 +199,6 @@ ocr_scans/
 
 # Fleet backup artifacts (BUG-097; see mcp-central-docs/standards/GIT_AND_GITHUB.md)
 *.bak.*
+
+# Local symlink to mcp-central-docs (absolute path; dangling in any clone, BUG-100)
+scripts/backup-repo.ps1
