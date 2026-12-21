@@ -16,8 +16,8 @@
     "type": "python",
     "entry_point": "src/windows_computer_use_mcp/main.py",
     "mcp_config": {
-      "command": "python",
-      "args": ["-m", "windows_computer_use_mcp"],
+      "command": "uv",
+      "args": ["run", "--directory", "${__dirname}", "python", "-m", "windows_computer_use_mcp"],
       "env": {
         "PYTHONPATH": "${__dirname}/src",
         "PYTHONUNBUFFERED": "1"

@@ -1,0 +1,40 @@
+# Runtime environment of the .mcpb bundle: Claude Desktop launches
+# `uv run --directory <bundle> python -m windows_computer_use_mcp`, and uv
+# installs these on first start. The code itself comes from <bundle>/src
+# (PYTHONPATH), so this project is not built or installed (BUG-110).
+# Keep in step with [project].dependencies in the repo-root pyproject.toml.
+[project]
+name = "pywinauto-mcp-bundle"
+version = "0.8.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastmcp>=3.4.4,<4",
+    "fastapi>=0.95.0",
+    "uvicorn[standard]>=0.22.0",
+    "python-dotenv>=1.0.0",
+    "pydantic>=2.0.0,<3.0.0",
+    "pyyaml>=6.0",
+    "pywinauto>=0.6.8,<1.0.0",
+    "pywin32>=311; platform_system=='Windows'",
+    "psutil>=5.9.0",
+    "pygetwindow>=0.0.9,<1.0.0",
+    "pyautogui>=0.9.54",
+    "pyperclip>=1.8.2",
+    "pynput>=1.7.6",
+    "pillow>=10.0.0",
+    "numpy>=1.24.0",
+    "opencv-python-headless>=4.8.0",
+    "pytesseract>=0.3.10",
+    "comtypes>=1.2.0",
+    "cryptography>=41.0.0",
+    "typing-extensions>=4.5.0",
+    "python-dateutil>=2.8.2",
+    "httpx>=0.24.0",
+    "aiofiles>=23.1.0",
+    "orjson>=3.8.0",
+    "prefab-ui>=0.14.0",
+    "charset-normalizer>=3.4.5",
+]
+
+[tool.uv]
+package = false
