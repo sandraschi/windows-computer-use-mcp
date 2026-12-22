@@ -112,7 +112,11 @@ fn free_port(port: u16) -> bool {
         // and the Python E10048 retry loop in transport.py will handle it
         // (5 retries * 60s = 5 min of automatic retry).
 
-        let img_kill = "Stop-Process -Name 'pywinauto-mcp-backend' -Force -ErrorAction SilentlyContinue; Stop-Process -Name 'pywinauto-mcp-native' -Force -ErrorAction SilentlyContinue; taskkill /F /IM pywinauto-mcp-backend.exe /T; taskkill /F /IM pywinauto-mcp-native.exe /T".to_string();
+        let img_kill = "Stop-Process -Name 'pywinauto-mcp-backend' -Force -ErrorAction SilentlyContinue; Get-Process -Name 'pywinauto-mcp-native' -ErrorAction SilentlyContinue | Where-Object Id -ne __SELF_PID__ | Stop-Process -Force -ErrorAction SilentlyContinue; taskkill /F /IM pywinauto-mcp-backend.exe /T".to_string();
+        // free_port runs inside this app: leave its own process out of the kill by image name,
+        // or the app kills itself at every start (TAURI_PRODUCTION_PITFALLS 16 #8).
+        let img_kill_owned = img_kill.replace("__SELF_PID__", &std::process::id().to_string());
+        let img_kill = img_kill_owned.as_str();
         let _ = Command::new("powershell.exe")
             .args(["-NoProfile", "-Command", &img_kill])
             .stdout(Stdio::null()).stderr(Stdio::null())
