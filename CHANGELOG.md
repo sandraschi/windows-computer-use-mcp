@@ -6,6 +6,21 @@ All notable changes to Windows Computer Use will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-12-23
+
+### Changed
+
+- The installed app's backend port is now 11290 (was 11238, which the fleet registry gave to
+  fleet-launcher-mcp). Registered as `pywinauto-mcp-native`. Installed copies keep 11238 until
+  a new installer is built.
+
+### Fixed
+
+- The desktop shell passed only `WINDOWS_COMPUTER_USE_MCP_PORT`, which `run_server.py` does not
+  read, so the bundled backend started in stdio mode. It now also passes `MCP_PORT` and `MCP_HOST`.
+- The app and the installer registered the dev port 10789 in Cursor and Claude Desktop. They now
+  register the app's own port.
+
 ## [Unreleased] - 2026-12-16 post-action feedback check
 
 ### Added

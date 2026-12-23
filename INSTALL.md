@@ -13,8 +13,8 @@
 That opens `windows-computer-use-operator.exe`, which:
 
 - Shows the operator web UI (Targets, tools hub, HITL, etc.)
-- Starts the bundled MCP/REST backend on `http://127.0.0.1:10789`
-- Exposes MCP at `http://127.0.0.1:10789/mcp` for Cursor/Claude while the app is running
+- Starts the bundled MCP/REST backend on `http://127.0.0.1:11290`
+- Exposes MCP at `http://127.0.0.1:11290/mcp` for Cursor/Claude while the app is running
 
 You only double-click the **operator** app. The Python backend is embedded inside it (extracted to local app cache on launch — not a second install shortcut).
 
@@ -115,13 +115,13 @@ npm run tauri:dev
 }
 ```
 
-**HTTP** (desktop app or `uvicorn` running):
+**HTTP** (desktop app: port 11290 as shown; source backend: use 10789):
 
 ```json
 {
   "mcpServers": {
     "windows-computer-use": {
-      "url": "http://127.0.0.1:10789/mcp"
+      "url": "http://127.0.0.1:11290/mcp"
     }
   }
 }

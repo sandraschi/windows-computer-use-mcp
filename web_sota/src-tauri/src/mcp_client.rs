@@ -3,7 +3,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 const SERVER_KEY: &str = "windows-computer-use-mcp";
-const MCP_URL: &str = "http://127.0.0.1:10789/mcp";
+const MCP_URL: &str = "http://127.0.0.1:11290/mcp";
 
 fn cursor_config_path() -> Option<PathBuf> {
     std::env::var("USERPROFILE")

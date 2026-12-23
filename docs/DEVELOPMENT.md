@@ -26,7 +26,7 @@ With `CI=true`, hardware and destructive tests are skipped automatically — see
 |------|---------|
 | `src/windows_computer_use_mcp/` | FastMCP server, portmanteau tools, safety gates |
 | `web_sota/` | Vite operator UI + FastAPI routes |
-| `web_sota/src-tauri/` | Tauri 2 desktop shell (port **10789** backend) |
+| `web_sota/src-tauri/` | Tauri 2 desktop shell (own backend on port **11290**) |
 | `mcpb/` | Claude Desktop bundle staging |
 | `tests/` | pytest (unit + optional hardware/e2e) |
 | `examples/` | Local demos (`just demo`, `just paint-demo`) |

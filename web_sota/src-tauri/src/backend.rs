@@ -12,7 +12,7 @@ use tauri::{AppHandle, Emitter, Manager};
 pub struct BackendProcess(pub Mutex<Option<Child>>);
 
 const BACKEND_NAME: &str = "windows-computer-use-backend.exe";
-const BACKEND_PORT: u16 = 11238;
+const BACKEND_PORT: u16 = 11290;
 
 fn dev_backend_path() -> Option<PathBuf> {
     if !cfg!(debug_assertions) {
@@ -143,6 +143,9 @@ pub fn spawn_backend(app: AppHandle, state: &BackendProcess) -> Result<String, S
     let mut command = Command::new(&backend_path);
     command
         .current_dir(&workdir)
+        // run_server.py reads MCP_PORT/MCP_HOST; without them the backend starts in stdio mode.
+        .env("MCP_PORT", BACKEND_PORT.to_string())
+        .env("MCP_HOST", "127.0.0.1")
         .env("WINDOWS_COMPUTER_USE_MCP_PORT", BACKEND_PORT.to_string())
         .env("WINDOWS_COMPUTER_USE_MCP_HOST", "127.0.0.1")
         .env("WINDOWS_COMPUTER_USE_TAURI", "1")

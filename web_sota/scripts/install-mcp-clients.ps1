@@ -8,7 +8,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 $ServerKey = "windows-computer-use-mcp"
-$McpUrl = "http://127.0.0.1:10789/mcp"
+$McpUrl = "http://127.0.0.1:11290/mcp"
 
 function Get-CursorConfigPath {
     Join-Path $env:USERPROFILE ".cursor\mcp.json"

@@ -68,7 +68,7 @@ export function McpClientPanel({
 				</CardTitle>
 				<CardDescription>
 					The operator app spawns the MCP server on{" "}
-					<code className="text-slate-400">127.0.0.1:10789</code>. Register that
+					<code className="text-slate-400">127.0.0.1:11290</code>. Register that
 					URL in your AI IDE so it can call pywinauto tools while this app is
 					running.
 				</CardDescription>

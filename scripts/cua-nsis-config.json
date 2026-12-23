@@ -3,7 +3,7 @@
     "install_dir": "%LOCALAPPDATA%\\Pywinauto MCP",
     "operator_exe": "pywinauto-mcp-native.exe",
     "backend_process_names": ["pywinauto-mcp-native", "pywinauto-mcp-backend"],
-    "backend_port": 10700,
+    "backend_port": 11290,
     "health_path": "/api/v1/health",
     "diagnostics_path": "/api/v1/diagnostics",
     "feature_smoke_path": "/api/v1/system/info",
