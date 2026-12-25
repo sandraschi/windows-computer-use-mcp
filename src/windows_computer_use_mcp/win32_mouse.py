@@ -174,8 +174,8 @@ def _double_click_time_ms() -> int:
     if hasattr(win32api, "GetDoubleClickTime"):
         try:
             return int(win32api.GetDoubleClickTime())
-        except Exception:
-            pass
+        except Exception as e:
+            logger.debug("win32api.GetDoubleClickTime failed, falling back to user32: %s", e)
     try:
         return int(ctypes.windll.user32.GetDoubleClickTime())
     except Exception:

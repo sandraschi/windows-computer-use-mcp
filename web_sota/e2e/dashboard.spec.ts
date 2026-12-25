@@ -13,8 +13,12 @@ test.describe("Dashboard", () => {
 
 	test("shows automation KPIs after loading", async ({ page }) => {
 		await page.goto("/");
-		await expect(page.getByText(/Windows open|Tools ready/)).toBeVisible({
-			timeout: 10000,
-		});
+		await expect(page.getByTestId("kpi-windows")).toContainText(
+			"Windows open",
+			{
+				timeout: 10000,
+			},
+		);
+		await expect(page.getByTestId("kpi-tools")).toContainText("Tools ready");
 	});
 });
