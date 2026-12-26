@@ -60,7 +60,7 @@ function Register-McpClient {
             $parsed = $raw | ConvertFrom-Json
             if ($parsed.mcpServers) {
                 foreach ($prop in $parsed.mcpServers.PSObject.Properties) {
-                    $servers[$prop.Name] = @{ url = $prop.Value.url }
+                    $servers[$prop.Name] = $prop.Value
                 }
             }
         }
@@ -74,7 +74,7 @@ function Register-McpClient {
         New-Item -ItemType Directory -Path $parent -Force | Out-Null
     }
     Backup-ConfigFile -Path $Path | Out-Null
-    $json = ($root | ConvertTo-Json -Depth 8)
+    $json = ($root | ConvertTo-Json -Depth 32)
     Set-Content -Path $Path -Value $json -Encoding UTF8
 }
 

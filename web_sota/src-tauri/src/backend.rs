@@ -1,7 +1,9 @@
 use std::fs::{self, OpenOptions};
 use std::io::{BufRead, BufReader, Write};
+use std::net::{SocketAddr, TcpStream};
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
+use std::str::FromStr;
 use std::sync::Mutex;
 use std::thread;
 use std::time::Duration;
@@ -12,15 +14,20 @@ use tauri::{AppHandle, Emitter, Manager};
 pub struct BackendProcess(pub Mutex<Option<Child>>);
 
 const BACKEND_NAME: &str = "windows-computer-use-backend.exe";
+// Operator backend port (claimed as pywinauto-mcp-native). Never the dev backend (10789) or
+// frontend (10788) port: the installed app and `start.ps1` must run side by side. Keep in sync
+// with scripts/build-desktop.ps1 (VITE_API_ORIGIN) and the CSP in tauri.conf.json.
 const BACKEND_PORT: u16 = 11290;
+const BACKEND_TAG: &str = "windows-computer-use-backend-x86_64-pc-windows-msvc.exe";
+const ENV_PORT: &str = "MCP_PORT";
+const ENV_HOST: &str = "MCP_HOST";
+const ENV_TAURI: &str = "WINDOWS_COMPUTER_USE_TAURI";
 
 fn dev_backend_path() -> Option<PathBuf> {
-    if !cfg!(debug_assertions) {
-        return None;
-    }
+    if !cfg!(debug_assertions) { return None; }
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("binaries")
-        .join("windows-computer-use-backend-x86_64-pc-windows-msvc.exe");
+        .join(BACKEND_TAG);
     path.exists().then_some(path)
 }
 
@@ -35,53 +42,16 @@ fn log_line(app: &AppHandle, message: &str) {
     }
 }
 
+/// Only `resources/`: older installs left a backend exe beside the shell, and an upgrade
+/// does not remove it. Starting that stale copy leaves the app without a backend.
 fn resolve_bundled_backend(app: &AppHandle) -> Result<PathBuf, String> {
     let mut tried = Vec::new();
-
-    if let Ok(path) = app.path().resolve(BACKEND_NAME, BaseDirectory::Resource) {
+    let resources_path = format!("resources/{BACKEND_NAME}");
+    if let Ok(path) = app.path().resolve(&resources_path, BaseDirectory::Resource) {
         tried.push(path.display().to_string());
-        if path.exists() {
-            return Ok(path);
-        }
+        if path.exists() { return Ok(path); }
     }
-
-    if let Ok(path) = app
-        .path()
-        .resolve("resources/windows-computer-use-backend.exe", BaseDirectory::Resource)
-    {
-        tried.push(path.display().to_string());
-        if path.exists() {
-            return Ok(path);
-        }
-    }
-
-    if let Ok(dir) = app.path().executable_dir() {
-        let path = dir.join("resources").join(BACKEND_NAME);
-        tried.push(path.display().to_string());
-        if path.exists() {
-            return Ok(path);
-        }
-    }
-
-    Err(format!(
-        "bundled backend missing from resources (tried: {})",
-        tried.join("; ")
-    ))
-}
-
-fn install_dir_from_backend(path: &PathBuf) -> PathBuf {
-    if let Some(parent) = path.parent() {
-        if parent
-            .file_name()
-            .is_some_and(|name| name.eq_ignore_ascii_case("resources"))
-        {
-            if let Some(install_dir) = parent.parent() {
-                return install_dir.to_path_buf();
-            }
-        }
-        return parent.to_path_buf();
-    }
-    PathBuf::from(".")
+    Err(format!("bundled backend missing (tried: {})", tried.join("; ")))
 }
 
 pub fn materialize_backend(app: &AppHandle) -> Result<PathBuf, String> {
@@ -89,32 +59,54 @@ pub fn materialize_backend(app: &AppHandle) -> Result<PathBuf, String> {
         log_line(app, &format!("using dev backend: {}", dev_path.display()));
         return Ok(dev_path);
     }
-
     let bundled = resolve_bundled_backend(app)?;
-    log_line(
-        app,
-        &format!("using bundled backend: {}", bundled.display()),
-    );
-    Ok(bundled)
+    log_line(app, &format!("using bundled backend: {}", bundled.display()));
+    // Strip Windows extended-length prefix
+    let s = bundled.to_string_lossy().to_string();
+    let clean = s.strip_prefix("\\\\?\\").map(PathBuf::from).unwrap_or(bundled.clone());
+    Ok(clean)
 }
 
-fn free_port(port: u16) {
+fn free_port(_port: u16) -> bool {
     #[cfg(windows)]
     {
-        let script = format!(
-            "Get-NetTCPConnection -LocalPort {port} -ErrorAction SilentlyContinue | ForEach-Object {{ taskkill /F /PID $_.OwningProcess /T 2>$null }}"
-        );
-        let _ = Command::new("powershell.exe")
-            .args(["-NoProfile", "-Command", &script])
+        // Kill stale BACKENDS only, by image name. Never this app's own image
+        // (windows-computer-use-operator: it would kill itself) and never "whatever owns
+        // the port" (that killed unrelated processes fleet-wide, pitfalls #2).
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        let _ = Command::new("taskkill.exe")
+            .args(["/F", "/T", "/IM", BACKEND_NAME])
             .stdout(Stdio::null())
             .stderr(Stdio::null())
+            .creation_flags(CREATE_NO_WINDOW)
             .status();
-        thread::sleep(Duration::from_millis(300));
+        thread::sleep(Duration::from_millis(500));
+    }
+    true
+}
+
+fn pipe_to_log<R: std::io::Read + Send + 'static>(stream: R, app: AppHandle) {
+    for line in BufReader::new(stream).lines().map_while(Result::ok) {
+        log_line(&app, &line);
     }
 }
 
-fn stop_managed_child(state: &BackendProcess) {
+/// Stops the backend with its whole process tree: the PyInstaller onefile exe is only a
+/// launcher, and killing it alone leaves the real server running (BUG-136).
+pub fn stop_managed_child(state: &BackendProcess) {
     if let Some(mut child) = state.0.lock().unwrap().take() {
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            // Before kill(): once the launcher is gone, /T cannot find the server through it.
+            let _ = Command::new("taskkill")
+                .args(["/F", "/T", "/PID", &child.id().to_string()])
+                .creation_flags(0x0800_0000) // CREATE_NO_WINDOW
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status();
+        }
         let _ = child.kill();
         let _ = child.wait();
     }
@@ -122,33 +114,22 @@ fn stop_managed_child(state: &BackendProcess) {
 
 pub fn spawn_backend(app: AppHandle, state: &BackendProcess) -> Result<String, String> {
     stop_managed_child(state);
-    free_port(BACKEND_PORT);
+    if !free_port(BACKEND_PORT) {
+        let msg = format!("Could not free port {BACKEND_PORT}");
+        log_line(&app, &msg);
+        return Err(msg);
+    }
 
     let backend_path = materialize_backend(&app)?;
-    let workdir = app
-        .path()
-        .executable_dir()
-        .ok()
-        .unwrap_or_else(|| install_dir_from_backend(&backend_path));
-
-    log_line(
-        &app,
-        &format!(
-            "spawning {} (cwd {}) on port {BACKEND_PORT}",
-            backend_path.display(),
-            workdir.display()
-        ),
-    );
+    log_line(&app, &format!("spawning {} on port {}", backend_path.display(), BACKEND_PORT));
 
     let mut command = Command::new(&backend_path);
     command
-        .current_dir(&workdir)
-        // run_server.py reads MCP_PORT/MCP_HOST; without them the backend starts in stdio mode.
-        .env("MCP_PORT", BACKEND_PORT.to_string())
-        .env("MCP_HOST", "127.0.0.1")
-        .env("WINDOWS_COMPUTER_USE_MCP_PORT", BACKEND_PORT.to_string())
-        .env("WINDOWS_COMPUTER_USE_MCP_HOST", "127.0.0.1")
-        .env("WINDOWS_COMPUTER_USE_TAURI", "1")
+        .env(ENV_PORT, BACKEND_PORT.to_string())
+        .env("PORT", BACKEND_PORT.to_string())
+        .env("HOST", "127.0.0.1")
+        .env(ENV_HOST, "127.0.0.1")
+        .env(ENV_TAURI, "1")
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
 
@@ -163,32 +144,38 @@ pub fn spawn_backend(app: AppHandle, state: &BackendProcess) -> Result<String, S
         .spawn()
         .map_err(|e| format!("Failed to spawn {}: {e}", backend_path.display()))?;
 
+    // Backend output goes to backend-spawn.log, so a crash on start is diagnosable.
     let stdout = child.stdout.take();
     let stderr = child.stderr.take();
     state.0.lock().unwrap().replace(child);
-
     if let Some(out) = stdout {
-        let app_handle = app.clone();
-        thread::spawn(move || watch_backend_stream(out, app_handle));
+        let handle = app.clone();
+        thread::spawn(move || pipe_to_log(out, handle));
     }
     if let Some(err) = stderr {
-        let app_handle = app.clone();
-        thread::spawn(move || watch_backend_stream(err, app_handle));
+        let handle = app.clone();
+        thread::spawn(move || pipe_to_log(err, handle));
     }
+
+    let addr = SocketAddr::from_str(&format!("127.0.0.1:{BACKEND_PORT}")).unwrap();
+    let app_health = app.clone();
+    thread::spawn(move || {
+        for attempt in 0..30 {
+            thread::sleep(Duration::from_secs(2));
+            match TcpStream::connect_timeout(&addr, Duration::from_secs(2)) {
+                Ok(_) => {
+                    log_line(&app_health, &format!("Backend health check PASSED on port {BACKEND_PORT} (attempt {})", attempt + 1));
+                    let _ = app_health.emit("backend-status", "ready");
+                    return;
+                }
+                Err(e) => {
+                    log_line(&app_health, &format!("Backend health check: {e} (attempt {})", attempt + 1));
+                }
+            }
+        }
+        log_line(&app_health, &format!("Backend health check FAILED - not listening on port {BACKEND_PORT} after 30 attempts"));
+        let _ = app_health.emit("backend-status", "error: backend not reachable");
+    });
 
     Ok(format!("Backend starting on port {BACKEND_PORT}"))
-}
-
-fn watch_backend_stream<R: std::io::Read + Send + 'static>(stream: R, app: AppHandle) {
-    let reader = BufReader::new(stream);
-    let mut ready = false;
-    for line in reader.lines().map_while(Result::ok) {
-        log_line(&app, &line);
-        if !ready
-            && (line.contains("Uvicorn running") || line.contains("Application startup complete"))
-        {
-            ready = true;
-            let _ = app.emit("backend-status", "ready");
-        }
-    }
 }
