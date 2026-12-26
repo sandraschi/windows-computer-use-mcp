@@ -73,8 +73,8 @@ try {
         $crash = Get-Content "$Root\dist\pyi-crash.log" -Raw -ErrorAction SilentlyContinue
         throw "Frozen binary crashed on launch: $crash"
     }
-    if (-not $ready) { try { $smoke.Kill() } catch {}; throw "Frozen binary never opened :11999 within 60s" }
-    try { $smoke.Kill() } catch {}
+    if (-not $ready) { & taskkill.exe /F /T /PID $smoke.Id 2>$null | Out-Null; throw "Frozen binary never opened :11999 within 60s" }
+    & taskkill.exe /F /T /PID $smoke.Id 2>$null | Out-Null  # the onefile exe is only a launcher (BUG-104)
     Write-Host "  smoke PASS (health 200 on :11999)" -ForegroundColor Green
 }
 finally {
