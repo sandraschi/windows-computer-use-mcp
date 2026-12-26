@@ -107,5 +107,5 @@
   not shipped, and `/api/llm/providers` nowhere; the pages read fields of the 404 answer.
 - Built in a clean worktree with its own `.venv`, because running servers lock this checkout's environment.
 - The first-run dialog "Connect Cursor or Claude Desktop" covered every page in the sandbox, so the page walk read the
-  dialog 12 times and called the pages OK. `cua-smoke.py` v26 closes it (`first_run_close`) and fails when something
+  dialog 12 times and called the pages OK. `cua-smoke.py` v27 closes it (`first_run_close`) and fails when something
   covers all pages. Only the test changed after the build: installer and `.mcpb` are from 58c8234.

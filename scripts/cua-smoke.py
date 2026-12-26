@@ -2,7 +2,8 @@
 
 """CUA smoke test for NSIS-installed fleet apps (pywinauto-mcp canary).
 
-CUA_SMOKE_VERSION = 26  (v26: a first-run dialog is closed (config
+CUA_SMOKE_VERSION = 27  (v27: the app's own WebView windows do not count as
+covering it) (v26: a first-run dialog is closed (config
 `first_run_close`), and the nav walk fails when something covers every page;
 only the sidebar's own column is scanned) (v25: a minimized window is restored before it is
 measured; page names are compared without their icon) (v24: one run at a time uses the screen; the app stays on top, so
@@ -76,7 +77,7 @@ def load_config(path: str | None = None) -> dict:
     return {k: _expand(v) for k, v in cfg.items()}
 
 
-CUA_SMOKE_VERSION = 26  # bump when template changes; see docstring
+CUA_SMOKE_VERSION = 27  # bump when template changes; see docstring
 
 
 def _check_version():
@@ -286,7 +287,9 @@ def _covered_by(handle: int) -> str:
             continue
         x0, y0, x1, y1 = w["rect"]
         if max(0, min(right, x1) - max(left, x0)) * max(0, min(bottom, y1) - max(top, y0)) * 10 >= area:
-            exe = _processes().get(w["pid"], (0, "unknown program"))[1]
+            parent, exe = _processes().get(w["pid"], (0, "unknown program"))
+            if parent == app["pid"] and exe.lower() == "msedgewebview2.exe":
+                continue  # the app's own WebView: part of the app, and often not even visible
             return f"'{w['title'] or w['class']}' ({exe})"
     return ""
 
