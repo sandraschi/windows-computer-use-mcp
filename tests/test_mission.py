@@ -19,7 +19,7 @@ class TestAutomationMission:
 
         # Mock Sample response
         mock_sample_result = MagicMock()
-        mock_sample_result.content = "1. Open Notepad\n2. Type 'Hello'\n3. Save"
+        mock_sample_result.text = '[{"tool": "system", "params": {}, "label": "Open Notepad"}]'
         mock_ctx.sample.return_value = mock_sample_result
 
         req = MissionOperationRequest(operation="plan", goal="Test goal")
@@ -33,8 +33,8 @@ class TestAutomationMission:
 
         # Verify the prompt sent to sample
         _args, kwargs = mock_ctx.sample.call_args
-        user_msgs = [m for m in kwargs.get("messages", []) if m.get("role") == "user"]
-        assert any("Test goal" in m.get("content", "") for m in user_msgs)
+        assert "Test goal" in kwargs["messages"]
+        assert result.data["steps"][0]["label"] == "Open Notepad"
 
     @pytest.mark.skip(reason="mission 'plan' no longer requires ctx")
     @pytest.mark.asyncio

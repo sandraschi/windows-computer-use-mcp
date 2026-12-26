@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `automation_mission` never used the client's LLM to plan and always took the built-in steps, and `automation_smart`
+  never asked it which of several matches to click: the prompt went out as a dict, which FastMCP 3 rejects, and
+  `automation_smart` built its own empty context (fleet BUG-118).
 - The desktop shell passed only `WINDOWS_COMPUTER_USE_MCP_PORT`, which `run_server.py` does not
   read, so the bundled backend started in stdio mode. It now also passes `MCP_PORT` and `MCP_HOST`.
 - The app and the installer registered the dev port 10789 in Cursor and Claude Desktop. They now

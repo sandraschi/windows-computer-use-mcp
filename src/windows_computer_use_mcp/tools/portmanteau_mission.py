@@ -452,14 +452,8 @@ async def _decompose_goal(goal: str, ctx: Context | None) -> list[dict[str, Any]
                 f"Output ONLY the JSON array, no explanation.\n"
                 f"Goal: {goal}"
             )
-            response = await ctx.sample(messages=[{"role": "user", "content": prompt}], max_tokens=2000)
-            content = ""
-            if isinstance(response, str):
-                content = response
-            elif isinstance(response, dict):
-                content = response.get("content", str(response))
-            else:
-                content = str(response)
+            response = await ctx.sample(messages=prompt, max_tokens=2000)
+            content = response.text or ""
 
             import json
             import re

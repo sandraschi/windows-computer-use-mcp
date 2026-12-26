@@ -151,6 +151,7 @@ OPERATIONS:
         window_handle: int | None = None,
         description: str | None = None,
         button: str = "left",
+        ctx: Context | None = None,
     ) -> ToolResult:
         if operation == "discover":
             windows = _scan_all_windows()
@@ -288,9 +289,8 @@ OPERATIONS:
                     message=f"No element found matching '{description}'.",
                     recovery_tip="Use 'discover' or 'list_controls' to browse available elements.",
                 )
-            if len(candidates) > 1 and SAMPLING_AVAILABLE:
+            if len(candidates) > 1 and SAMPLING_AVAILABLE and ctx is not None:
                 try:
-                    ctx = Context()
                     prompt = (
                         f"I need to click one of these UI elements. Pick the best match for '{description}':\n"
                         + "\n".join(
@@ -298,12 +298,8 @@ OPERATIONS:
                             for i, c in enumerate(candidates)
                         )
                     )
-                    response = await ctx.sample(messages=[{"role": "user", "content": prompt}], max_tokens=100)
-                    content = ""
-                    if isinstance(response, str):
-                        content = response
-                    elif isinstance(response, dict):
-                        content = response.get("content", str(response))
+                    response = await ctx.sample(messages=prompt, max_tokens=100)
+                    content = response.text or ""
                     import re
 
                     match = re.search(r"\d+", content)
