@@ -25,7 +25,7 @@ def test_health_version_single_source() -> None:
     r = client.get("/api/v1/health")
     assert r.status_code == 200
     assert r.json()["version"] == package_version()
-    assert package_version() == "0.8.0"
+    assert package_version() == "0.8.1"
 
 
 def test_capabilities_shape() -> None:
