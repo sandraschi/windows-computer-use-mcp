@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Installer** closes the running app before an update (it looked for a wrong program name).
 - `/api/v1/diagnostics` reports the port the server really uses.
 - The Claude Desktop extension and the bundled backend reported version 0.0.0.
+- **Desktop app** starts on a PC without the Visual C++ runtime.
 
 ### Added
 
