@@ -6,6 +6,28 @@ All notable changes to Windows Computer Use will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.1] - 2026-12-26
+
+### Fixed
+
+- **Desktop app, client registration**: a Cursor or Claude Desktop config that could not be parsed was replaced by one
+  holding only this server. It is now left alone with an error, and a valid config is backed up before the change.
+  Claude Desktop gets an entry that starts the bundled backend; it ignored the URL entry it got before.
+- `web_sota/scripts/install-mcp-clients.ps1` reduced every other server to its `url`, which broke all servers started
+  by a command.
+- **Desktop app** ends only its own backend, not whatever program holds its port, and stops it completely on exit.
+- **Installer** closes the running app before an update (it looked for a wrong program name).
+- `/api/v1/diagnostics` reports the port the server really uses.
+
+### Added
+
+- `GET /api/v1/request-log`, used by the installer test.
+
+### Removed
+
+- The MSI package, and the installer step that offered client registration and Tesseract: it looked in the wrong
+  folder and never ran. Register clients in the app; `web_sota/scripts/install-tesseract.ps1` installs Tesseract.
+
 ## [Unreleased] - 2026-12-23
 
 ### Changed

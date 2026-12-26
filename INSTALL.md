@@ -6,9 +6,9 @@
 
 **Windows only.** One installer — no Python, `uv`, or git required on the target machine.
 
-1. Download **`Windows Computer Use Operator_*_x64-setup.exe`** from [GitHub Releases](https://github.com/sandraschi/windows-computer-use-mcp/releases) (or build locally below).
-2. Run the installer. The NSIS setup may offer to register the MCP server in **Cursor** and **Claude Desktop**.
-3. Launch **Windows Computer Use Operator** from the Start menu.
+1. Download **`windows-computer-use-mcp-0.8.1-setup.exe`** from [GitHub Releases](https://github.com/sandraschi/windows-computer-use-mcp/releases/latest) (or build locally below).
+2. Run the installer. It is **not code-signed**: Windows SmartScreen shows a warning, choose *More info* > *Run anyway*.
+3. Launch **Windows Computer Use** from the Start menu.
 
 That opens `windows-computer-use-operator.exe`, which:
 
@@ -18,7 +18,7 @@ That opens `windows-computer-use-operator.exe`, which:
 
 You only double-click the **operator** app. The Python backend is embedded inside it (extracted to local app cache on launch — not a second install shortcut).
 
-**First launch:** a setup dialog can register Cursor/Claude. Re-open from **Settings** in the app. MSI installs skip the installer dialog — use that in-app flow instead.
+**First launch:** a setup dialog can register Cursor/Claude. Re-open from **Settings** in the app.
 
 Full architecture: **[docs/DESKTOP_APP.md](docs/DESKTOP_APP.md)** · Fleet Tauri standard: `mcp-central-docs/standards/rules/tauri_godot_sota.md`
 
@@ -34,8 +34,7 @@ npm run tauri:build
 
 Artifacts:
 
-- `web_sota/src-tauri/target/release/bundle/nsis/Windows Computer Use Operator_*_x64-setup.exe`
-- `web_sota/src-tauri/target/release/bundle/msi/Windows Computer Use Operator_*_x64_en-US.msi`
+- `web_sota/src-tauri/target/release/bundle/nsis/Windows Computer Use_*_x64-setup.exe`
 
 Requires Node 20+, Rust stable, `uv` + Python 3.12 for the PyInstaller sidecar freeze.
 

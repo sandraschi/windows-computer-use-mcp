@@ -44,7 +44,7 @@ Other clients: `uvx` / manual config snippets are in [INSTALL.md](INSTALL.md).
 | **MCP stdio** (Cursor, Claude Desktop) | `{ "mcpServers": { "windows-computer-use": { "command": "uv", "args": ["--directory", "<PATH>", "run", "windows-computer-use-mcp"] } } }` |
 | **HTTP streamable** (any MCP HTTP client) | `{ "mcpServers": { "windows-computer-use": { "url": "http://127.0.0.1:10789/mcp" } } }` |
 | **Web operator UI** | `.\start.ps1` → http://127.0.0.1:10788 |
-| **Desktop app** (NSIS installer) | Download from [Releases](https://github.com/sandraschi/windows-computer-use-mcp/releases) — zero deps |
+| **Desktop app** (Windows installer) | `windows-computer-use-mcp-0.8.1-setup.exe` from [Releases](https://github.com/sandraschi/windows-computer-use-mcp/releases/latest). No Python or Node needed. **Not code-signed**: choose *More info* > *Run anyway* in the SmartScreen warning |
 
 See **[INSTALL.md](INSTALL.md)** for detailed setup. Run `just demo` for examples.
 
