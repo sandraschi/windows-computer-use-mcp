@@ -9,7 +9,7 @@
     "feature_smoke_path": "/api/v1/system/info",
     "window_title_re": "Windows Computer Use",
     "nsis_glob": "web_sota/src-tauri/target/release/bundle/nsis/Windows Computer Use_*_x64-setup.exe",
-    "bridge_ok_text": "System Online",
+    "bridge_ok_text": "Backend ready",
     "uninstall_registry_filter": "*Windows Computer Use*",
-    "nav_must_include": ["Overview", "Windows", "Tools Hub", "Settings"]
+    "nav_must_include": ["Overview", "Windows", "Tools Hub", "Logs", "Settings"]
 }

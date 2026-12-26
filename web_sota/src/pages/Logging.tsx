@@ -50,6 +50,7 @@ export default function Logging() {
 			if (opts.after_id) params.set("after_id", opts.after_id);
 			try {
 				const r = await fetch(apiPath(`/api/logs?${params}`));
+				if (!r.ok) throw new Error(`HTTP ${r.status}`);
 				const d = await r.json();
 				if (opts.tail && opts.after_id) {
 					setEntries((prev) => [...prev, ...d.entries].slice(-200));

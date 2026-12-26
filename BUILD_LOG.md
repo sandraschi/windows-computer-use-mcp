@@ -103,4 +103,6 @@
 - `build-sidecar.ps1` left its test server on port 11999, because it stopped only the launcher.
 - tauri-build 2.6 links the C runtime into the exe only when `STATIC_VCRUNTIME` is `true`; without it the app stops on a
   clean PC with "VCRUNTIME140.dll was not found". `web_sota/src-tauri/.cargo/config.toml` sets it.
+- Windows Sandbox: opening Logs or Settings left an empty window. `/api/logs` existed only in `web_sota/backend`, which is
+  not shipped, and `/api/llm/providers` nowhere; the pages read fields of the 404 answer.
 - Built in a clean worktree with its own `.venv`, because running servers lock this checkout's environment.

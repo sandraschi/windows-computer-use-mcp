@@ -20,29 +20,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useMcpSetup } from "@/hooks/useMcpSetup";
-import { apiPath } from "@/lib/api";
-import {
-	refreshDiscover,
-	selectLlm,
-	setProviders as setStoreProviders,
-	useLlmStore,
-} from "@/store/llm";
-
-interface LlmProvider {
-	id: string;
-	label: string;
-	base_url: string;
-	models: string[];
-	needs_key: boolean;
-}
-
-interface ProvidersResponse {
-	providers: LlmProvider[];
-}
+import { refreshDiscover, selectLlm, useLlmStore } from "@/store/llm";
 
 export function Settings() {
 	const mcp = useMcpSetup();
-	const [providers, setProviders] = useState<LlmProvider[]>([]);
 	const [selectedProvider, setSelectedProvider] = useState(
 		() => localStorage.getItem("pywinauto-llm-provider") || "ollama",
 	);
@@ -51,15 +32,9 @@ export function Settings() {
 	);
 	const [llmSaved, setLlmSaved] = useState(false);
 	const llmStore = useLlmStore();
+	const providers = llmStore.discover;
 
 	useEffect(() => {
-		fetch(apiPath("/api/llm/providers"))
-			.then((r) => r.json() as Promise<ProvidersResponse>)
-			.then((data) => {
-				setProviders(data.providers);
-				setStoreProviders(data.providers);
-			})
-			.catch(() => setProviders([]));
 		refreshDiscover();
 	}, []);
 

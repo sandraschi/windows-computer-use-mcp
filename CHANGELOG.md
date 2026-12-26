@@ -20,10 +20,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `/api/v1/diagnostics` reports the port the server really uses.
 - The Claude Desktop extension and the bundled backend reported version 0.0.0.
 - **Desktop app** starts on a PC without the Visual C++ runtime.
+- **Logs and Settings pages** blanked the whole window: both read routes the server does not have. Settings now uses the
+  LLM discovery route, and the server got the log API below.
 
 ### Added
 
 - `GET /api/v1/request-log`, used by the installer test.
+- `/api/logs` (list, export, clear): tool calls, warnings and errors for the Logs page. Kept in memory; tool arguments
+  are not recorded.
 
 ### Removed
 

@@ -11,6 +11,7 @@ Legacy CLI (pure FastMCP, no REST):
 
 from __future__ import annotations
 
+import logging
 import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -19,6 +20,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.types import ASGIApp, Receive, Scope, Send
 
+from windows_computer_use_mcp import activity_log
 from windows_computer_use_mcp.api import api_router
 from windows_computer_use_mcp.app import app as mcp_app
 from windows_computer_use_mcp.app import package_version
@@ -94,6 +96,9 @@ app.add_middleware(
 # REST API router - serves /api/v1/health, /api/v1/diagnostics, etc.
 app.include_router(api_router)
 app.include_router(request_log_router)
+app.include_router(activity_log.router)
+mcp_app.add_middleware(activity_log.ActivityMiddleware())
+logging.getLogger("windows_computer_use_mcp").addHandler(activity_log.ActivityHandler(logging.WARNING))
 app.middleware("http")(record_request)
 
 # FastMCP streamable HTTP endpoint - serves MCP protocol on /mcp and /mcp/.
