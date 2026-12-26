@@ -22,6 +22,8 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 from windows_computer_use_mcp.api import api_router
 from windows_computer_use_mcp.app import app as mcp_app
 from windows_computer_use_mcp.app import package_version
+from windows_computer_use_mcp.request_log import record_request
+from windows_computer_use_mcp.request_log import router as request_log_router
 
 # FastMCP HTTP app serves the MCP protocol. path="/" so the parent endpoint
 # prefix (/mcp) is the only prefix — never path="/mcp" + a /mcp prefix
@@ -91,6 +93,8 @@ app.add_middleware(
 
 # REST API router - serves /api/v1/health, /api/v1/diagnostics, etc.
 app.include_router(api_router)
+app.include_router(request_log_router)
+app.middleware("http")(record_request)
 
 # FastMCP streamable HTTP endpoint - serves MCP protocol on /mcp and /mcp/.
 # The mount provides the prefix; _MCPPathAlias makes the bare "/mcp" spelling

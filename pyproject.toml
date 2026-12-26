@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "windows-computer-use-mcp"
-version = "0.8.0"
+version = "0.8.1"
 description = "Windows Computer Use for AI Agents - click, screenshot, type, drag, OCR, and verify native Windows UI via MCP. FastMCP 3.2.0 agentic sampling."
 readme = "README.md"
 authors = [
@@ -139,7 +139,7 @@ warn_unreachable = true
 [tool.mcpb]
 name = "windows-computer-use-mcp"
 display_name = "Windows Computer Use - MCP"
-version = "0.8.0"
+version = "0.8.1"
 description = "Windows UI automation with 20 portmanteau tools"
 entry_point = "windows_computer_use_mcp.main:app"
 
@@ -171,6 +171,9 @@ ignore = [
 "src/windows_computer_use_mcp/cli.py" = ["T20"]
 # Interactive demo script narrates each step to the console by design
 "scripts/demo-autonomous.py" = ["T20"]
+# Test helpers print progress; the shared installer test narrates each phase
+"tests/**" = ["T20", "S110"]
+"scripts/cua-smoke.py" = ["T20", "S110", "S112"]
 # Archived first-gen tools: frozen, never imported (no importer in src/),
 # kept for archaeology. Silent swallows inside are historical, not live.
 "src/windows_computer_use_mcp/tools/archived/*" = ["S110", "S112"]

@@ -23,7 +23,7 @@ router = APIRouter(tags=["diagnostics"])
 
 SERVER_START_TIME = time.time()
 VERSION = package_version()
-PORT = 10789
+PORT = int(os.environ.get("MCP_PORT", os.environ.get("PORT", "10789")))
 CATEGORIES = ["automation", "visual", "system"]
 
 
