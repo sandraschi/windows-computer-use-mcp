@@ -91,3 +91,14 @@
 - Full pytest on merged tree (including assfix pass-2): 149 passed. ruff clean. tsc exit 0. Biome clean after config fix.
 - Incidents: concurrent assfix refactor (47 files) paused artifact builds until committed; str(None) database-file bug found and fixed (BUG-072); uv-sync exe lock requires stopping the NSSM service for reinstalls; orphaned smoke-test processes squatted :11999 twice (reap by port before smoking).
 - `BUILD_LOG.md` — this file
+
+## 2026-12-26 - Release 0.8.1
+
+- The shipped shell is `web_sota/src-tauri` (port 11290). `native/` is an older shell on the dev port and is not released.
+- `backend.rs` ended every program that held its port, and the exit handler stopped only the PyInstaller launcher, so
+  the server stayed (fleet BUG-136). Both fixed.
+- Post-install scripts are packed under `_up_/scripts`, but the installer hook looked in `resources/`: the dialogs never
+  appeared. The hook is removed; clients are registered in the app.
+- Version 0.0.0 in packaged builds: `__version__` was set after the import that reads it.
+- `build-sidecar.ps1` left its test server on port 11999, because it stopped only the launcher.
+- Built in a clean worktree with its own `.venv`, because running servers lock this checkout's environment.
