@@ -3,13 +3,13 @@ import { expect, test } from "@playwright/test";
 const PAGES = [
 	{ route: "/", heading: "Automation Dashboard" },
 	{ route: "/targets", heading: "Automation Targets" },
-	{ route: "/tools", heading: "Tools" },
-	{ route: "/missions", heading: "Missions" },
+	{ route: "/tools", heading: "MCP Tools Hub" },
+	{ route: "/missions", heading: /^Missions$/ },
 	{ route: "/elements", heading: "Element Inspector" },
 	{ route: "/windows", heading: "Window Manager" },
 	{ route: "/crawler", heading: "App Crawler" },
 	{ route: "/chat", heading: "Chat" },
-	{ route: "/logging", heading: "Logs" },
+	{ route: "/logs", heading: /^Logs$/ },
 	{ route: "/settings", heading: "Settings" },
 	{ route: "/help", heading: "Help" },
 ];

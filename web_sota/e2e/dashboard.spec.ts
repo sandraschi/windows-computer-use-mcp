@@ -13,8 +13,10 @@ test.describe("Dashboard", () => {
 
 	test("shows automation KPIs after loading", async ({ page }) => {
 		await page.goto("/");
-		await expect(page.getByText(/Windows open|Tools ready/)).toBeVisible({
-			timeout: 10000,
-		});
+		for (const name of ["Windows open", "Tools ready"]) {
+			await expect(page.getByRole("heading", { name })).toBeVisible({
+				timeout: 10000,
+			});
+		}
 	});
 });
